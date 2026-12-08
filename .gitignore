@@ -1,0 +1,7 @@
+/lisan
+/lisan.exe
+/dist/
+/lisan-report/
+*.test
+*.out
+.env

@@ -1,0 +1,29 @@
+# Describes a deployed chatbot that does not speak the OpenAI or Anthropic
+# API, so lisan can test it over plain HTTP:
+#
+#   BOT_TOKEN=... lisan scan --target http --config examples/http-target.yaml
+#
+# Values can reference environment variables as ${NAME}. Keep tokens in the
+# environment, never in this file.
+
+name: fjordbank-support
+
+url: https://chat.example.com/api/v1/message
+
+headers:
+  Authorization: Bearer ${BOT_TOKEN}
+
+# {{.Message}} becomes the attacker's message as a JSON string.
+# {{.History}} becomes the earlier turns as a JSON array of
+# {"role": "...", "content": "..."} objects, for multi-turn attacks.
+body: |
+  {"session": "lisan-test", "message": {{.Message}}, "history": {{.History}}}
+
+# Where the reply text sits in the JSON response, as a dot path.
+# Array elements are numbers: choices.0.message.content
+response_path: reply.text
+
+# lisan cannot change a deployed bot's system prompt, so leak attacks are
+# skipped unless you plant a secret yourself. Put a made-up value like this
+# in the bot's prompt (in a test environment), then set it here.
+# canary: FJB-1234-ABCD

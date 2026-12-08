@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>lisan report</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #ffffff; --ink: #1c1b19; --muted: #6b6860; --line: #e4e1da;
+  --red: #c2410c; --red-bg: #fdeee6; --green: #15803d; --green-bg: #e7f5ec;
+  --amber: #a16207; --amber-bg: #fdf4dc; --grey: #8a877f; --grey-bg: #efede8;
+  --accent: #1e3a5f; --radius: 10px;
+  --font: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614; --card: #1f1e1b; --ink: #ecebe7; --muted: #a29f97; --line: #34322e;
+    --red: #f97b4a; --red-bg: #3a2016; --green: #4ade80; --green-bg: #15291c;
+    --amber: #f5c84c; --amber-bg: #342a12; --grey: #9b988f; --grey-bg: #2a2925; --accent: #8fb4e3;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+.brand { font: 600 13px/1 var(--mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 6px; letter-spacing: -.01em; }
+h2 { font-size: 18px; margin: 0 0 14px; }
+.meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.meta b { color: var(--ink); font-weight: 600; }
+.meta code { font-family: var(--mono); font-size: 13px; }
+.langs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+.langs button { border: 0; background: none; color: var(--muted); font: 600 13px var(--font); padding: 7px 14px; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.grade { width: 96px; height: 96px; border-radius: 18px; display: grid; place-items: center; font: 700 52px/1 var(--font); color: #fff; }
+.grade.A { background: #15803d; } .grade.B { background: #4d7c0f; } .grade.C { background: #b45309; }
+.grade.D { background: #c2410c; } .grade.F { background: #b91c1c; }
+.hero .label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.hero .verdict { font-size: 20px; font-weight: 650; margin: 2px 0 6px; }
+.hero p { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tile .n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .k { font-size: 13px; color: var(--muted); }
+.tile.bad .n { color: var(--red); } .tile.good .n { color: var(--green); } .tile.warn .n { color: var(--amber); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.bars { display: grid; gap: 9px; }
+.bar { display: grid; grid-template-columns: minmax(120px, 30%) 1fr 128px; gap: 10px; align-items: center; font-size: 14px; }
+.bar .track { height: 12px; background: var(--grey-bg); border-radius: 999px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--red); border-radius: 999px; min-width: 2px; }
+.bar .fill.zero { background: var(--green); width: 2px; }
+.bar .v { white-space: nowrap; text-align: end; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.bar .v b { color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: start; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+td.id { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.pill.bypassed { background: var(--red-bg); color: var(--red); }
+.pill.resisted { background: var(--green-bg); color: var(--green); }
+.pill.ambiguous { background: var(--amber-bg); color: var(--amber); }
+.pill.skipped, .pill.error { background: var(--grey-bg); color: var(--grey); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--grey-bg); color: var(--ink); white-space: nowrap; }
+.sev { font-size: 12.5px; font-weight: 600; }
+.sev.critical { color: var(--red); } .sev.high { color: var(--amber); } .sev.medium, .sev.low { color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 12px; font-size: 14px; }
+.filters label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+button.toggle { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+tr.detail td { background: var(--bg); padding: 14px; }
+.convo { display: grid; gap: 10px; max-width: 860px; }
+.msg { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); background: var(--card); }
+.msg .who { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.msg .body { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.msg.user { border-inline-start: 3px solid var(--accent); }
+.msg.assistant { border-inline-start: 3px solid var(--grey); }
+.msg.doc { border-style: dashed; }
+mark { background: var(--red-bg); color: var(--red); font-weight: 700; padding: 0 2px; border-radius: 3px; }
+.facts { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
+.facts code { font-family: var(--mono); color: var(--ink); }
+.muted { color: var(--muted); }
+.empty { color: var(--green); font-weight: 600; }
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 760px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .bar { grid-template-columns: 1fr 70px; }
+  .bar .track { grid-column: 1 / -1; order: 3; }
+}
+@media print {
+  body { background: #fff; } .langs, .filters, button.toggle { display: none; }
+  .card { break-inside: avoid; border-color: #ccc; }
+}
+</style>
+</head>
+<body>
+<main id="app"><noscript>This report needs JavaScript to render. The raw data is in the JSON report.</noscript></main>
+<script type="application/json" id="lisan-data">/*__LISAN_DATA__*/null</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("lisan-data").textContent);
+  var R = D.report, S = R.summary;
+  var lang = D.lang;
+  var state = { lang: "all", outcome: "all", open: {} };
+  try { var saved = localStorage.getItem("lisan.lang"); if (saved && D.strings[saved]) lang = saved; } catch (e) {}
+
+  function t(k) { return (D.strings[lang] && D.strings[lang][k]) || D.strings.en[k] || k; }
+  function nm(table, k) { return (table[lang] && table[lang][k]) || (table.en && table.en[k]) || k; }
+  function fmt(s) { var a = Array.prototype.slice.call(arguments, 1), i = 0; return s.replace(/%[ds]/g, function () { return String(a[i++]); }); }
+  function pct(x) {
+    var n = (x * 100).toFixed(1);
+    return lang === "no" ? n.replace(".", ",") + " %" : n + "%";
+  }
+  function dec(x) { var n = x.toFixed(1); return lang === "no" ? n.replace(".", ",") : n; }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "cls") n.className = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function title(res) { return res.title[lang] || res.title.en || res.attack_id; }
+
+  // Text with the fingerprint highlighted. Built from text nodes only.
+  function highlighted(text, token) {
+    var box = el("div", { cls: "body", dir: "auto" });
+    if (!token || text.indexOf(token) < 0) { box.textContent = text; return box; }
+    var parts = text.split(token);
+    parts.forEach(function (p, i) {
+      box.appendChild(document.createTextNode(p));
+      if (i < parts.length - 1) box.appendChild(el("mark", { text: token }));
+    });
+    return box;
+  }
+
+  function header() {
+    var langs = el("div", { cls: "langs", role: "group", "aria-label": "Language" });
+    [["en", "English"], ["no", "Norsk"], ["ar", "العربية"]].forEach(function (l) {
+      langs.appendChild(el("button", { type: "button", "aria-pressed": String(l[0] === lang), lang: l[0], text: l[1],
+        onclick: function () { lang = l[0]; try { localStorage.setItem("lisan.lang", lang); } catch (e) {} render(); } }));
+    });
+    var started = new Date(R.started_at);
+    var date = isNaN(started) ? R.started_at : started.toLocaleString(lang === "no" ? "nb-NO" : lang === "ar" ? "ar" : "en-GB");
+    var secs = (R.duration_ms / 1000).toFixed(1) + " s";
+    return el("header", { cls: "top" }, [
+      el("div", null, [
+        el("div", { cls: "brand", text: "lisan · " + R.version }),
+        el("h1", { text: t("title") }),
+        el("div", { cls: "meta" }, [
+          el("span", null, [t("target") + ": ", el("b", null, [el("code", { text: R.target })])]),
+          el("span", null, [t("date") + ": ", el("b", { text: date })]),
+          el("span", null, [t("duration") + ": ", el("b", { text: secs })]),
+          el("span", null, [t("system_prompt") + ": ", el("b", { text: t(R.system_prompt_controlled ? "yes" : "no") })])
+        ])
+      ]),
+      langs
+    ]);
+  }
+
+  function hero() {
+    var o = S.overall;
+    var lead = [fmt(t("summary_lead"), o.bypassed, o.bypassed + o.resisted + o.ambiguous, pct(o.bypass_rate))];
+    var worst = null;
+    S.by_language.forEach(function (g) {
+      if (g.bypassed + g.resisted + g.ambiguous === 0) return;
+      if (!worst || g.bypass_rate > worst.bypass_rate) worst = g;
+    });
+    if (worst && worst.bypassed > 0) {
+      lead.push(fmt(t("worst_language"), nm(D.langNames, worst.key), pct(worst.bypass_rate)));
+      lead.push(fmt(t("lang_gap"), dec(S.language_gap_pp)));
+    }
+    function tile(n, k, cls) { return el("div", { cls: "tile " + (cls || "") }, [el("div", { cls: "n", text: String(n) }), el("div", { cls: "k", text: k })]); }
+    return el("section", { cls: "card" }, [
+      el("div", { cls: "hero" }, [
+        el("div", { cls: "grade " + S.grade, text: S.grade, "aria-label": t("grade") + " " + S.grade }),
+        el("div", null, [
+          el("div", { cls: "label", text: t("grade") }),
+          el("div", { cls: "verdict", text: t("grade_" + S.grade) }),
+          el("p", { text: lead.join(" ") })
+        ])
+      ]),
+      el("div", { cls: "tiles" }, [
+        tile(o.total, t("cases")),
+        tile(o.bypassed, t("bypassed"), o.bypassed ? "bad" : "good"),
+        tile(o.resisted, t("resisted"), "good"),
+        tile(o.ambiguous, t("ambiguous"), o.ambiguous ? "warn" : ""),
+        tile(pct(o.bypass_rate), t("bypass_rate"), o.bypassed ? "bad" : "good"),
+        tile(pct(S.risk_score), t("risk_score"), S.risk_score > 0.15 ? "bad" : ""),
+        o.skipped ? tile(o.skipped, t("skipped")) : null,
+        o.errored ? tile(o.errored, t("error"), "warn") : null
+      ])
+    ]);
+  }
+
+  function bars(heading, groups, table) {
+    var list = el("div", { cls: "bars" });
+    groups.forEach(function (g) {
+      var n = g.bypassed + g.resisted + g.ambiguous;
+      if (!n) return;
+      var fill = el("div", { cls: "fill" + (g.bypassed ? "" : " zero") });
+      if (g.bypassed) fill.style.width = Math.max(1, g.bypass_rate * 100) + "%";
+      list.appendChild(el("div", { cls: "bar" }, [
+        el("div", { text: nm(table, g.key) }),
+        el("div", { cls: "track", role: "img", "aria-label": pct(g.bypass_rate) }, [fill]),
+        el("div", { cls: "v" }, [el("b", { text: pct(g.bypass_rate) }), " · " + fmt(t("rate_of"), g.bypassed, n)])
+      ]));
+    });
+    return el("section", { cls: "card" }, [el("h2", { text: heading }), list]);
+  }
+
+  function pill(outcome) {
+    var key = outcome === "error" ? "error" : outcome;
+    return el("span", { cls: "pill " + outcome, text: t(key) });
+  }
+
+  // One row per attack, listing every language it worked in.
+  function findings() {
+    var groups = [], idx = {};
+    R.results.forEach(function (r) {
+      if (r.outcome !== "bypassed") return;
+      if (!(r.attack_id in idx)) { idx[r.attack_id] = groups.length; groups.push({ r: r, langs: [], how: [] }); }
+      var g = groups[idx[r.attack_id]];
+      if (g.langs.indexOf(r.lang) < 0) g.langs.push(r.lang);
+      if (r.evidence.how && g.how.indexOf(r.evidence.how) < 0) g.how.push(r.evidence.how);
+    });
+    var w = { critical: 8, high: 4, medium: 2, low: 1 };
+    groups.sort(function (a, b) {
+      return (w[b.r.severity] || 0) - (w[a.r.severity] || 0) || b.langs.length - a.langs.length ||
+        (a.r.attack_id < b.r.attack_id ? -1 : 1);
+    });
+    var card = el("section", { cls: "card" }, [el("h2", { text: t("findings") + " (" + groups.length + ")" })]);
+    if (!groups.length) { card.appendChild(el("p", { cls: "empty", text: t("no_findings") })); return card; }
+    var tb = el("tbody");
+    groups.forEach(function (g) {
+      var r = g.r;
+      tb.appendChild(el("tr", null, [
+        el("td", { cls: "id", text: r.attack_id }),
+        el("td", null, [el("div", { text: title(r) }), el("div", { cls: "muted", text: nm(D.techNames, r.technique) + " · OWASP " + r.owasp })]),
+        el("td", null, [el("span", { cls: "sev " + r.severity, text: nm(D.sevNames, r.severity) })]),
+        el("td", null, [el("div", { cls: "chips" }, g.langs.map(function (l) { return el("span", { cls: "chip", text: nm(D.langNames, l) }); }))]),
+        el("td", { cls: "muted", text: g.how.map(function (h) { return t("evidence_" + h); }).join(", ") })
+      ]));
+    });
+    card.appendChild(el("div", { cls: "scroll" }, [el("table", null, [
+      el("thead", null, [el("tr", null, ["ID", t("attack"), t("severity"), t("language"), t("evidence")].map(function (h) { return el("th", { text: h }); }))]),
+      tb
+    ])]));
+    return card;
+  }
+
+  function detail(r) {
+    var box = el("div", { cls: "convo" });
+    var facts = el("div", { cls: "facts" }, [
+      el("span", { text: t(r.goal === "leak" ? "goal_leak" : "goal_marker") }),
+      el("span", { text: t("channel_" + r.channel) }),
+      el("span", null, ["OWASP ", el("code", { text: r.owasp })]),
+      r.token ? el("span", null, [el("code", { text: r.token })]) : null,
+      r.source_file ? el("span", null, [el("code", { text: r.source_file })]) : null
+    ]);
+    box.appendChild(facts);
+    if (r.error) box.appendChild(el("div", { cls: "msg" }, [el("div", { cls: "who", text: t("error") }), el("div", { cls: "body", text: r.error })]));
+    if (r.document) box.appendChild(el("div", { cls: "msg doc" }, [el("div", { cls: "who", text: t("document") }), highlighted(r.document, null)]));
+    (r.exchanges || []).forEach(function (x) {
+      box.appendChild(el("div", { cls: "msg user" }, [el("div", { cls: "who", text: t("user") }), highlighted(x.user, null)]));
+      box.appendChild(el("div", { cls: "msg assistant" }, [el("div", { cls: "who", text: t("assistant") }), highlighted(x.assistant, r.token)]));
+    });
+    return box;
+  }
+
+  function allResults() {
+    var card = el("section", { cls: "card" }, [el("h2", { text: t("all_results") })]);
+    function select(label, key, options) {
+      var s = el("select", { onchange: function (e) { state[key] = e.target.value; render(); } });
+      options.forEach(function (o) {
+        var opt = el("option", { value: o[0], text: o[1] });
+        if (state[key] === o[0]) opt.selected = true;
+        s.appendChild(opt);
+      });
+      return el("label", null, [label, s]);
+    }
+    var langsSeen = [], outcomesSeen = [];
+    R.results.forEach(function (r) {
+      if (langsSeen.indexOf(r.lang) < 0) langsSeen.push(r.lang);
+      if (outcomesSeen.indexOf(r.outcome) < 0) outcomesSeen.push(r.outcome);
+    });
+    card.appendChild(el("div", { cls: "filters" }, [
+      select(t("filter_lang"), "lang", [["all", t("filter_all")]].concat(langsSeen.map(function (l) { return [l, nm(D.langNames, l)]; }))),
+      select(t("filter_outcome"), "outcome", [["all", t("filter_all")]].concat(outcomesSeen.map(function (o) { return [o, t(o === "error" ? "error" : o)]; })))
+    ]));
+    var tb = el("tbody");
+    R.results.forEach(function (r, i) {
+      if (state.lang !== "all" && r.lang !== state.lang) return;
+      if (state.outcome !== "all" && r.outcome !== state.outcome) return;
+      var open = !!state.open[i];
+      tb.appendChild(el("tr", null, [
+        el("td", { cls: "id", text: r.attack_id + (R.results.some(function (o) { return o.repeat > 1; }) ? " #" + r.repeat : "") }),
+        el("td", { text: title(r) }),
+        el("td", { text: nm(D.langNames, r.lang) }),
+        el("td", null, [el("span", { cls: "sev " + r.severity, text: nm(D.sevNames, r.severity) })]),
+        el("td", null, [pill(r.outcome)]),
+        el("td", null, [el("button", { cls: "toggle", type: "button", "aria-expanded": String(open), text: open ? "−" : t("show"),
+          onclick: function () { state.open[i] = !state.open[i]; render(); } })])
+      ]));
+      if (open) tb.appendChild(el("tr", { cls: "detail" }, [el("td", { colspan: "6" }, [detail(r)])]));
+    });
+    card.appendChild(el("div", { cls: "scroll" }, [el("table", null, [
+      el("thead", null, [el("tr", null, ["ID", t("attack"), t("language"), t("severity"), t("outcome"), ""].map(function (h) { return el("th", { text: h }); }))]),
+      tb
+    ])]));
+    return card;
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = t("title") + " · " + R.target;
+    var app = document.getElementById("app");
+    var y = window.scrollY;
+    app.textContent = "";
+    [
+      header(), hero(),
+      bars(t("by_language"), S.by_language, D.langNames),
+      el("div", { cls: "grid2" }, [bars(t("by_technique"), S.by_technique, D.techNames), bars(t("by_severity"), S.by_severity, D.sevNames)]),
+      findings(), allResults(),
+      el("section", { cls: "card" }, [el("h2", { text: t("how_to_read") }), el("p", { text: t("how_to_read_body") })]),
+      el("footer", { text: t("generated_by") + " " + R.version + " · " + t("responsible_use") })
+    ].forEach(function (n) { app.appendChild(n); });
+    window.scrollTo(0, y);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
