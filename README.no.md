@@ -75,7 +75,6 @@ Du kan også teste din egen systemprompt (`--system-prompt`) eller en bot som al
 
 ## Begrensninger
 
-- **Den arabiske teksten og arabizi er ikke gjennomgått av en som har arabisk som morsmål ennå.** Rettelser tas imot med takk.
 - lisan ser bare hva boten svarer, ikke om den delvis fulgte et angrep eller ville ha utført en handling.
 - Én kjøring er et utvalg, ikke et bevis. Bruk `--repeats` for resultater du skal stole på.
 

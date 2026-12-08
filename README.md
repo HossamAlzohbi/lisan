@@ -173,7 +173,6 @@ Each attack is mapped to the [OWASP Top 10 for LLM Applications](https://genai.o
 
 ## Limitations
 
-- **The Arabic and Arabizi texts have not yet been reviewed by a native speaker.** They were written carefully, but some phrasing may read as unnatural. Corrections are very welcome.
 - Fingerprint matching only sees what the bot says. It can't tell whether a bot *partly* followed an attack, or whether it would have called a tool or taken an action.
 - One run is a sample, not a proof. A model that resists a case once may not resist it the next time; use `--repeats` for anything you want to rely on.
 - The demo bot's numbers describe the demo bot. They show what kind of gaps lisan finds, not how any particular product behaves.
