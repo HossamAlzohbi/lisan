@@ -1,17 +1,19 @@
 name: release
 
+# Publishing a release on GitHub (Releases → Draft a new release) builds
+# single-file binaries for every platform and attaches them to it.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
 jobs:
-  release:
+  binaries:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the GitHub release
+      contents: write # upload the binaries to the release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,7 +24,7 @@ jobs:
       - run: go test -count=1 ./...
       - name: build
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           mkdir dist
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
@@ -33,8 +35,8 @@ jobs:
               -o "dist/lisan_${TAG}_${os}_${arch}${ext}" ./cmd/lisan
           done
           cd dist && sha256sum * > SHA256SUMS
-      - name: publish
+      - name: upload
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/* --title "$TAG" --generate-notes --verify-tag
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
